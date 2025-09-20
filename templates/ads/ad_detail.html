@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Объявление: {{ ad.title }}{% endblock %}
+{% block content %}
+  <div class="mt-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title">{{ ad.title }}</h3>
+        <p class="card-text">{{ ad.body|linebreaks }}</p>
+        <p class="card-text"><small class="text-muted">
+          <i class="fa-regular fa-clock"></i> {{ ad.created_at|date:'d.m.Y H:i' }} ·
+          <i class="fa-regular fa-user"></i> {{ ad.author.username }}
+        </small></p>
+
+        {% if request.user == ad.author %}
+          <a class="btn btn-outline-secondary" href="{% url 'ads:edit' ad.pk %}"><i class="fa-solid fa-pen"></i> Редактировать</a>
+          <a class="btn btn-outline-danger" href="{% url 'ads:delete' ad.pk %}"><i class="fa-solid fa-trash"></i> Удалить</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+      <div class="card-body">
+        <h5 class="card-title"><i class="fa-regular fa-comments"></i> Комментарии</h5>
+        {% if ad.comments.all %}
+          <ul class="list-group list-group-flush">
+            {% for c in ad.comments.all %}
+              <li class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">{{ c.author.username }}</div>
+                  <div class="small text-muted">{{ c.created_at|date:'d.m.Y H:i' }}</div>
+                  <div>{{ c.body|linebreaks }}</div>
+                </div>
+                {% if request.user == c.author or request.user == ad.author %}
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'ads:comment_delete' c.pk %}"><i class="fa-solid fa-trash"></i></a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">Комментариев пока нет.</p>
+        {% endif %}
+
+        <form class="mt-3" action="{% url 'ads:comment' ad.pk %}" method="post">
+          {% csrf_token %}
+          {{ comment_form.as_p }}
+          <button class="btn btn-primary" type="submit"><i class="fa-regular fa-paper-plane"></i> Отправить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{# Base layout with Bootstrap, Font Awesome, custom font, and background image #}
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Доска объявлений{% endblock %}</title>
+    <!-- Google Font (new modern font) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  </head>
+  <body>
+    <div class="bg-overlay"></div>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark bg-opacity-75 fixed-top shadow">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'ads:list' %}"><i class="fa-solid fa-bullhorn me-2"></i>Объявления</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link" href="{% url 'ads:list' %}"><i class="fa-solid fa-list"></i> Список</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'ads:create' %}"><i class="fa-solid fa-circle-plus"></i> Новое</a></li>
+          </ul>
+          <ul class="navbar-nav ms-auto">
+            {% if user.is_authenticated %}
+              <li class="nav-item"><span class="navbar-text me-3"><i class="fa-solid fa-user"></i> {{ user.username }}</span></li>
+              <li class="nav-item"><a class="btn btn-outline-light" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Выход</a></li>
+            {% else %}
+              <li class="nav-item me-2"><a class="btn btn-outline-light" href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i> Вход</a></li>
+              <li class="nav-item"><a class="btn btn-warning" href="{% url 'register' %}"><i class="fa-solid fa-user-plus"></i> Регистрация</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container content-wrapper">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} shadow-sm mt-3">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

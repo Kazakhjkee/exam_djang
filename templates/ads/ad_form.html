@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Редактирование объявления{% else %}Новое объявление{% endif %}{% endblock %}
+{% block content %}
+  <div class="mt-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title">{% if form.instance.pk %}<i class="fa-solid fa-pen"></i> Редактировать{% else %}<i class="fa-solid fa-circle-plus"></i> Создать{% endif %}</h3>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="mb-3">
+            {{ form.title.label_tag }} {{ form.title }}
+            {{ form.title.errors }}
+          </div>
+          <div class="mb-3">
+            {{ form.body.label_tag }} {{ form.body }}
+            {{ form.body.errors }}
+          </div>
+          <button class="btn btn-success" type="submit"><i class="fa-solid fa-floppy-disk"></i> Сохранить</button>
+          <a class="btn btn-secondary" href="{% url 'ads:list' %}">Отмена</a>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Список объявлений{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mt-4 mb-3">
+    <h1 class="display-6 text-light">Список объявлений</h1>
+    <a class="btn btn-success" href="{% url 'ads:create' %}"><i class="fa-solid fa-circle-plus"></i> Новое объявление</a>
+  </div>
+
+  {% if ads %}
+    <div class="row g-3">
+      {% for ad in ads %}
+        <div class="col-md-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ ad.title }}</h5>
+              <p class="card-text text-secondary">{{ ad.body|truncatechars:160 }}</p>
+              <p class="card-text"><small class="text-muted">
+                <i class="fa-regular fa-clock"></i> {{ ad.created_at|date:'d.m.Y H:i' }} ·
+                <i class="fa-regular fa-user"></i> {{ ad.author.username }}
+              </small></p>
+              <a class="btn btn-primary" href="{% url 'ads:detail' ad.pk %}"><i class="fa-solid fa-eye"></i> Открыть</a>
+              {% if request.user == ad.author %}
+                <a class="btn btn-outline-secondary" href="{% url 'ads:edit' ad.pk %}"><i class="fa-solid fa-pen"></i></a>
+                <a class="btn btn-outline-danger" href="{% url 'ads:delete' ad.pk %}"><i class="fa-solid fa-trash"></i></a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <nav aria-label="Пагинация" class="mt-4">
+      <ul class="pagination">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Назад</span></li>
+        {% endif %}
+
+        <li class="page-item disabled"><span class="page-link">Стр. {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
+
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперёд</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Вперёд</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% else %}
+    <div class="alert alert-info">Пока нет объявлений. Создайте первое!</div>
+  {% endif %}
+{% endblock %}
